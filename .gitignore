@@ -5,3 +5,7 @@ dist/
 .env
 **/.env
 !.env.example
+**/.venv/
+**/vendor/
+**/pip-temp/
+**/__pycache__/

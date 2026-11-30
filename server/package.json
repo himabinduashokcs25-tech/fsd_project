@@ -1,7 +1,7 @@
 {
   "name": "powershare-backend",
   "version": "1.0.0",
-  "description": "Backend API for PowerShare Campus Energy Waste Analyzer (Milestone 2 - Demo Data Mode)",
+  "description": "MongoDB-backed backend API for PowerShare campus energy monitoring",
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {
@@ -20,6 +20,7 @@
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "mongodb": "^6.13.1"
   }
 }

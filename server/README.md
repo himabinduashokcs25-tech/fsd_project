@@ -1,8 +1,8 @@
-# PowerShare Backend API Server ⚡ (Milestone 2)
+# PowerShare Backend API Server ⚡
 
 Node.js and Express backend REST API for **PowerShare — Campus Energy Waste Analyzer**.
 
-> **⚠️ DEMO DATA NOTICE:** All endpoints return simulated college campus IoT telemetry for presentation and academic demonstration. No physical IoT hardware is connected. Potential savings are algorithmic projections, not verified financial audits.
+The backend stores only Classrooms 205–208 and Labs 1–4. MongoDB persistence is optional for local development and required for a permanent deployment.
 
 ---
 
@@ -17,7 +17,9 @@ server/
 └── src/
     ├── index.js          # Express app entry point & route registration
     ├── data/
-    │   └── demoData.js   # In-memory demo data store
+    │   └── demoData.js   # Clean classroom/lab seed data and fallback store
+    ├── db/
+    │   └── mongo.js      # MongoDB connection, seed loading, and persistence
     └── routes/
         ├── health.js      # GET /api/health
         ├── dashboard.js   # GET /api/dashboard
@@ -35,6 +37,7 @@ From the project root:
 
 ```bash
 cd server
+npm install
 npm start
 ```
 
@@ -44,7 +47,19 @@ Or for development mode with automatic reload on file changes:
 npm run dev
 ```
 
-The server will start on: **`http://localhost:5000`**
+The server will start on: **`http://localhost:5000`**. Without `MONGO_URI`, it uses the local in-memory store. With `MONGO_URI`, it loads and persists data in MongoDB.
+
+### MongoDB configuration
+
+Copy `server/.env.example` to `server/.env` and set:
+
+```env
+MONGO_URI=mongodb://127.0.0.1:27017
+MONGO_DB_NAME=powershare
+MONGO_REQUIRED=false
+```
+
+For MongoDB Atlas, use the connection string provided by Atlas. Keep the URI in `.env`; never commit it to GitHub.
 
 ---
 

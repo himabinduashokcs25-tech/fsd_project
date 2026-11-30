@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { alerts, dashboardMetrics } = require('../data/demoData');
+const { persistData } = require('../db/mongo');
 
 /**
  * @route   GET /api/alerts
@@ -63,6 +64,7 @@ router.patch('/:id/resolve', (req, res) => {
 
     alert.status = 'Resolved';
     dashboardMetrics.activeAlertsCount = Math.max(0, dashboardMetrics.activeAlertsCount - 1);
+    persistData().catch((error) => console.error('MongoDB alert update failed:', error.message));
 
     res.status(200).json({
       success: true,

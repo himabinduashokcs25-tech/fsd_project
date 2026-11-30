@@ -75,7 +75,7 @@ export default function ReportsView({ metrics }) {
               Internal College Audit Document
             </span>
             <h2 className="text-xl font-extrabold text-white mt-1">
-              PowerShare Executive Energy Waste Assessment
+              PowerShare Executive Energy Sustainability Assessment
             </h2>
             <p className="text-xs text-slate-400">
               Audit Period: {reportPeriod} • Campus North Facility Grid
@@ -92,26 +92,26 @@ export default function ReportsView({ metrics }) {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-800">
             <p className="text-xs text-slate-400">Net Campus Consumption</p>
-            <h4 className="text-xl font-bold text-white mt-1">14,820 kWh</h4>
-            <span className="text-[11px] text-emerald-400 font-medium">-4.2% week-on-week</span>
+            <h4 className="text-xl font-bold text-white mt-1">{metrics?.totalKwh ?? 0} kWh</h4>
+            <span className="text-[11px] text-emerald-400 font-medium">{metrics?.kwhTrendPercent ?? 0}% week-on-week</span>
           </div>
 
           <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-800">
             <p className="text-xs text-slate-400">Avoidable Energy Waste</p>
-            <h4 className="text-xl font-bold text-rose-400 mt-1">2,840 kWh</h4>
-            <span className="text-[11px] text-slate-400">19.1% of gross draw</span>
+            <h4 className="text-xl font-bold text-rose-400 mt-1">{metrics?.potentialSavingsKwh ?? 0} kWh</h4>
+            <span className="text-[11px] text-slate-400">{metrics?.savingsPercentage ?? 0}% of gross draw</span>
           </div>
 
           <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-800">
             <p className="text-xs text-slate-400">Avoidable Fiscal Cost</p>
-            <h4 className="text-xl font-bold text-amber-400 mt-1">₹24,140</h4>
+            <h4 className="text-xl font-bold text-amber-400 mt-1">₹{metrics?.potentialSavingsCost ?? 0}</h4>
             <span className="text-[11px] text-slate-400">@ ₹8.50 per unit</span>
           </div>
 
           <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-800">
             <p className="text-xs text-slate-400">Campus Carbon Footprint Saved</p>
-            <h4 className="text-xl font-bold text-teal-300 mt-1">1,185 kg CO₂</h4>
-            <span className="text-[11px] text-teal-400 font-medium">Equal to 54 trees planted</span>
+            <h4 className="text-xl font-bold text-teal-300 mt-1">{metrics?.campusCarbonSavedKg ?? 0} kg CO₂</h4>
+            <span className="text-[11px] text-teal-400 font-medium">Based on recorded readings</span>
           </div>
         </div>
 
@@ -171,13 +171,13 @@ export default function ReportsView({ metrics }) {
           </h4>
           <ul className="text-xs text-slate-300 space-y-2 list-disc list-inside">
             <li>
-              <strong>Automated 8:00 PM HVAC Cutoff:</strong> Deploy digital interlocks to isolate Lab 302 and Conference Rooms if occupancy remains zero past 20:00 hrs.
+              <strong>Automated 8:00 PM HVAC Cutoff:</strong> Deploy digital interlocks to isolate classrooms and laboratories if occupancy remains zero past 20:00 hrs.
             </li>
             <li>
-              <strong>CS Lab Wake-on-LAN & Sleep Policy:</strong> Enforce group policy for IT labs to switch machines to S3 sleep after 20 minutes of inactivity.
+              <strong>Classroom and Lab Sleep Policy:</strong> Switch teaching equipment to standby after 20 minutes of inactivity.
             </li>
             <li>
-              <strong>Library Solar-Lux Automation:</strong> Restore photodiode triggers in Central Library East wing to curtail artificial daylight lighting.
+              <strong>Daily Target Monitoring:</strong> Review the 06:00–06:00 meter totals for Rooms 205–208 and Labs 1–4.
             </li>
           </ul>
         </div>

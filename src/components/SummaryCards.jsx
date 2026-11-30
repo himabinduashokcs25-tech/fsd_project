@@ -57,8 +57,8 @@ export default function SummaryCards({ metrics, onAlertCardClick }) {
     },
     {
       id: 'alerts',
-      title: 'Active Energy Waste Alerts',
-      value: `${metrics.activeAlertsCount} Anomalies`,
+      title: 'Active Energy Alerts',
+      value: `${metrics.activeAlertsCount} Alerts`,
       subtext: `${metrics.criticalAlertsCount} Critical • ${metrics.warningAlertsCount} Warning flags`,
       badge: 'Action Needed',
       badgeType: 'urgent',
@@ -81,7 +81,7 @@ export default function SummaryCards({ metrics, onAlertCardClick }) {
           <div
             key={card.id}
             onClick={card.onClick}
-            className={`
+              className={`summary-card
               relative overflow-hidden rounded-2xl p-5 bg-gradient-to-br ${card.gradient} 
               bg-slate-900/70 backdrop-blur-xl border ${card.borderColor} 
               shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-1 group

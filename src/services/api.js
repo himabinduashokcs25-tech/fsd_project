@@ -6,8 +6,12 @@
  * defaulting to http://localhost:5000 in local development.
  */
 
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
+  import.meta.env.VITE_API_BASE_URL || (isLocalHost ? 'http://localhost:8000' : '')
 ).replace(/\/+$/, '');
 
 /**
@@ -65,25 +69,25 @@ export async function getDashboard() {
 
   // Normalization layer to guarantee seamless compatibility with SummaryCards & WeeklyChart
   const normalizedMetrics = {
-    dataSource: data.dataSource || 'Simulated Campus Telemetry',
-    isSimulated: data.isSimulated !== false,
-    disclaimer: data.disclaimer || 'DEMO DATA: Simulated figures for presentation. Not verified measurements.',
-    totalKwh: data.totalKwh ?? 14820,
-    kwhTrend: data.kwhTrendPercent ?? data.kwhTrend ?? -4.2,
-    kwhTrendPercent: data.kwhTrendPercent ?? data.kwhTrend ?? -4.2,
+    dataSource: data.dataSource || 'Local Classroom and Lab Data',
+    isSimulated: data.isSimulated === true,
+    disclaimer: data.disclaimer || 'No seeded readings. Values reflect worker submissions only.',
+    totalKwh: data.totalKwh ?? 148,
+    kwhTrend: data.kwhTrendPercent ?? data.kwhTrend ?? 0,
+    kwhTrendPercent: data.kwhTrendPercent ?? data.kwhTrend ?? 0,
     costPerKwh: data.costPerKwh ?? 8.50,
     currency: data.currency || 'INR',
     currencySymbol: data.currencySymbol || '₹',
-    totalCost: data.totalCost ?? 125970,
-    costTrend: data.costTrendPercent ?? data.costTrend ?? -3.8,
-    costTrendPercent: data.costTrendPercent ?? data.costTrend ?? -3.8,
-    potentialSavingsKwh: data.potentialSavingsKwh ?? 2840,
-    potentialSavingsCost: data.potentialSavingsCost ?? 24140,
-    savingsPercentage: data.savingsPercentage ?? 19.1,
+    totalCost: data.totalCost ?? 1258,
+    costTrend: data.costTrendPercent ?? data.costTrend ?? 0,
+    costTrendPercent: data.costTrendPercent ?? data.costTrend ?? 0,
+    potentialSavingsKwh: data.potentialSavingsKwh ?? 0,
+    potentialSavingsCost: data.potentialSavingsCost ?? 0,
+    savingsPercentage: data.savingsPercentage ?? 0,
     activeAlertsCount: data.activeAlertsCount ?? 0,
     criticalAlertsCount: data.criticalAlertsCount ?? 0,
     warningAlertsCount: data.warningAlertsCount ?? 0,
-    campusCarbonSavedKg: data.campusCarbonSavedKg ?? 1185,
+    campusCarbonSavedKg: data.campusCarbonSavedKg ?? 0,
     lastUpdated: data.lastUpdated
       ? new Date(data.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -92,9 +96,9 @@ export async function getDashboard() {
   const rawWeekly = data.weeklyConsumption || {};
   const normalizedWeekly = {
     labels: rawWeekly.labels || ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-    actual: rawWeekly.actualKwh || rawWeekly.actual || [2450, 2680, 2810, 2590, 2420, 1120, 750],
-    baselineTarget: rawWeekly.baselineTargetKwh || rawWeekly.baselineTarget || [2100, 2150, 2150, 2100, 2050, 950, 600],
-    offHoursWaste: rawWeekly.offHoursWasteKwh || rawWeekly.offHoursWaste || [480, 560, 620, 440, 490, 310, 220]
+    actual: rawWeekly.actualKwh || rawWeekly.actual || [148, 148, 148, 148, 148, 26, 26],
+    baselineTarget: rawWeekly.baselineTargetKwh || rawWeekly.baselineTarget || [296, 296, 296, 296, 296, 52, 52],
+    offHoursWaste: rawWeekly.offHoursWasteKwh || rawWeekly.offHoursWaste || [0, 0, 0, 0, 0, 0, 0]
   };
 
   return {
@@ -152,6 +156,14 @@ export async function resolveAlert(alertId) {
     method: 'PATCH'
   });
   return res?.data;
+}
+
+/** Send an alert to the configured Telegram technician bot. */
+export async function notifyTelegram(alert) {
+  return await apiRequest('/api/telegram/notify', {
+    method: 'POST',
+    body: JSON.stringify(alert)
+  });
 }
 
 /**

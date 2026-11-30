@@ -59,10 +59,10 @@ export default function WasteAlertsPanel({ alerts, onResolveAlert, onNotifyDepar
             </div>
             <div>
               <h3 className="text-base font-bold text-white tracking-tight">
-                Possible Energy-Waste Alerts & Root Causes
+                Energy Alerts & Root Causes
               </h3>
               <p className="text-xs text-slate-400">
-                Rule-based & AI Anomaly Detection running across campus sub-meters
+                Continuous monitoring across campus sub-meters
               </p>
             </div>
           </div>
@@ -102,9 +102,6 @@ export default function WasteAlertsPanel({ alerts, onResolveAlert, onNotifyDepar
                   <h4 className={`text-sm font-bold ${isResolved ? 'text-slate-400 line-through' : 'text-white'}`}>
                     {alert.title}
                   </h4>
-                  <span className="text-xs text-slate-400 font-mono">
-                    [{alert.id}]
-                  </span>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-slate-400">
@@ -172,7 +169,7 @@ export default function WasteAlertsPanel({ alerts, onResolveAlert, onNotifyDepar
                 {!isResolved && (
                   <div className="flex items-center gap-2 self-end sm:self-auto flex-shrink-0">
                     <button
-                      onClick={() => onNotifyDepartment(alert.id, alert.department)}
+                      onClick={() => onNotifyDepartment(alert)}
                       className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-medium text-xs flex items-center gap-1 transition-colors"
                       title="Dispatch automated alert to Department Head"
                     >

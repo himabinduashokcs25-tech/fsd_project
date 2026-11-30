@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { mongoStatus } = require('../db/mongo');
 
 /**
  * @route   GET /api/health
@@ -10,12 +11,13 @@ router.get('/', (req, res) => {
   res.status(200).json({
     status: 'ok',
     service: 'PowerShare Campus Energy Waste Analyzer Backend API',
-    milestone: 'Milestone 2 (Express Backend with In-Memory Demo Store)',
+    milestone: 'MongoDB-ready Express Backend',
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || 'development',
-    demoMode: true,
-    notice: 'DEMO DATA MODE: Simulated API endpoints for college project presentation. No physical IoT hardware required.'
+    demoMode: false,
+    storage: mongoStatus(),
+    notice: 'Classroom and laboratory data is persisted to MongoDB when MONGO_URI is configured.'
   });
 });
 

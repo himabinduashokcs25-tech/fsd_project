@@ -11,7 +11,7 @@ import { createReading } from '../services/api';
 
 export default function AddReadingModal({ isOpen, onClose, onReadingSuccess, onAddReadingFallback }) {
   const [formData, setFormData] = useState({
-    room: 'Advanced Computing Lab 302',
+    room: 'Classroom 205',
     department: 'Computer Science',
     kwh: '',
     voltage: '230.0',
@@ -28,15 +28,14 @@ export default function AddReadingModal({ isOpen, onClose, onReadingSuccess, onA
   if (!isOpen) return null;
 
   const roomOptions = [
-    { name: 'Advanced Computing Lab 302', dept: 'Computer Science' },
-    { name: 'Central Library - Reading Hall East', dept: 'Central Facilities' },
-    { name: 'Mechanical CAD/CAM Studio', dept: 'Mechanical Engg' },
-    { name: 'Auditorium Magna', dept: 'Administration' },
-    { name: 'Biotechnology Wet Lab & Incubator Hub', dept: 'Biotechnology' },
-    { name: 'Faculty Lounge & Conference Room B', dept: 'Administration' },
-    { name: 'Electrical Machines Lab 1', dept: 'Electrical & Electronics' },
-    { name: 'Robotics & Automation Lab', dept: 'Computer Science' },
-    { name: 'Physics Instrumentation Room', dept: 'Basic Sciences' }
+    { name: 'Classroom 205', dept: 'Computer Science' },
+    { name: 'Classroom 206', dept: 'Information Technology' },
+    { name: 'Classroom 207', dept: 'Electronics' },
+    { name: 'Classroom 208', dept: 'Mathematics' },
+    { name: 'Lab 1', dept: 'Electrical Engineering' },
+    { name: 'Lab 2', dept: 'Electronics and Communication' },
+    { name: 'Lab 3', dept: 'Mechanical Engineering' },
+    { name: 'Lab 4', dept: 'Civil Engineering' }
   ];
 
   const handleRoomChange = (e) => {

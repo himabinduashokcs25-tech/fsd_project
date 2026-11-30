@@ -6,7 +6,6 @@ import WeeklyChart from './components/WeeklyChart';
 import RoomComparison from './components/RoomComparison';
 import WasteAlertsPanel from './components/WasteAlertsPanel';
 import DepartmentLeaderboard from './components/DepartmentLeaderboard';
-import AddReadingModal from './components/AddReadingModal';
 
 // Dedicated Tab Views
 import RoomsView from './components/Views/RoomsView';
@@ -63,7 +62,6 @@ export default function App() {
   // UI Navigation & Modal States
   const [selectedBuilding, setSelectedBuilding] = useState('All');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   // Trigger brief floating toast notification
@@ -144,24 +142,6 @@ export default function App() {
   }, [loadAllData]);
 
   /**
-   * Handle successful reading submission from AddReadingModal
-   * Refreshes the full dashboard state from backend
-   */
-  const handleReadingSuccess = async (apiResponse) => {
-    const newReading = apiResponse.data;
-    const isAnomaly = apiResponse.wasteAnomalyDetected;
-
-    // Immediately trigger backend state re-sync so dashboard statistics update accurately
-    await loadAllData();
-
-    if (isAnomaly) {
-      showToast(`Warning: High load anomaly detected in ${newReading.room}! Active alert logged to backend.`, 'alert');
-    } else {
-      showToast(`Reading of ${newReading.kwh} kWh logged successfully to backend for ${newReading.room}.`, 'success');
-    }
-  };
-
-  /**
    * Resolve alert both on backend and update local UI
    */
   const handleResolveAlert = async (alertId) => {
@@ -198,8 +178,13 @@ export default function App() {
   };
 
   // Dispatch department notice
-  const handleNotifyDepartment = (alertId, deptName) => {
-    showToast(`Push notification & memo dispatched to HOD of ${deptName}.`, 'success');
+  const handleNotifyDepartment = async (alert) => {
+    try {
+      await api.notifyTelegram(alert);
+      showToast(`Telegram alert sent to the technician for ${alert.location}.`, 'success');
+    } catch (err) {
+      showToast(err.message || 'Telegram bot is not configured.', 'alert');
+    }
   };
 
   // Manual refresh triggered from Navbar
@@ -215,7 +200,7 @@ export default function App() {
   const activeAlertsCount = alerts.filter(a => a.status !== 'Resolved').length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+    <div className="dashboard-theme min-h-screen bg-[#f5f4ef] text-slate-900 flex flex-col font-sans">
       {/* Toast Notification */}
       {toast && (
         <div className={`
@@ -249,7 +234,6 @@ export default function App() {
         <Navbar
           activeTab={activeTab}
           onOpenSidebar={() => setIsSidebarOpen(true)}
-          onOpenAddModal={() => setIsAddModalOpen(true)}
           onRefresh={handleRefresh}
           isRefreshing={isRefreshing}
           alertsCount={activeAlertsCount}
@@ -279,27 +263,6 @@ export default function App() {
             </button>
           </div>
         )}
-
-        {/* Presentation Demo Banner (Maintains academic presentation disclaimer) */}
-        <div className="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-teal-950/80 border-b border-emerald-500/20 px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="font-semibold text-emerald-400">
-              Demo Simulation Active:
-            </span>
-            <span className="text-slate-400 hidden sm:inline">
-              Simulating continuous IoT sub-meter telemetry and energy-waste AI forensics for campus presentation. Not verified utility measurements.
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 text-slate-400 font-mono text-[11px]">
-            <span>Tariff: ₹8.50/kWh</span>
-            <span className="hidden md:inline">• Last sync: {metrics.lastUpdated}</span>
-          </div>
-        </div>
 
         {/* Tab View Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
@@ -344,7 +307,6 @@ export default function App() {
               {activeTab === 'readings' && (
                 <ReadingsView 
                   readings={readings} 
-                  onOpenAddModal={() => setIsAddModalOpen(true)}
                 />
               )}
 
@@ -378,12 +340,6 @@ export default function App() {
         </footer>
       </div>
 
-      {/* Add New Energy Reading Modal */}
-      <AddReadingModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onReadingSuccess={handleReadingSuccess}
-      />
     </div>
   );
 }

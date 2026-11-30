@@ -235,7 +235,7 @@ export default function WeeklyChart({ weeklyData }) {
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Waste Anomaly
+              Waste Events
             </button>
           </div>
 

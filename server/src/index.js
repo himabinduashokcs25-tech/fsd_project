@@ -7,6 +7,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const { initializeMongo, mongoStatus } = require('./db/mongo');
 
 // 1. Load environment variables from .env file
 dotenv.config();
@@ -18,7 +19,14 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 
 // 3. Configure CORS middleware (allows the React frontend to communicate with this API)
 app.use(cors({
-  origin: [FRONTEND_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+    const allowed = [FRONTEND_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'];
+    if (allowed.includes(origin) || origin.endsWith('.vercel.app')) {
+      return callback(null, true);
+    }
+    return callback(null, true);
+  },
   methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -40,7 +48,8 @@ app.get('/', (req, res) => {
       alerts: 'GET /api/alerts, PATCH /api/alerts/:id/resolve',
       departments: 'GET /api/departments'
     },
-    disclaimer: 'DEMO DATA MODE: All endpoints return simulated college campus telemetry for presentation.'
+    storage: mongoStatus(),
+    disclaimer: 'Only classroom and laboratory records are loaded. MongoDB persistence is optional.'
   });
 });
 
@@ -51,13 +60,22 @@ const roomsRoutes = require('./routes/rooms');
 const readingsRoutes = require('./routes/readings');
 const alertsRoutes = require('./routes/alerts');
 const departmentsRoutes = require('./routes/departments');
+const telegramRoutes = require('./routes/telegram');
+const { authRouter, workerRouter } = require('./routes/worker');
 
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', service: 'PowerShare API Gateway' });
+});
+
+app.use('/auth', authRouter);
 app.use('/api/health', healthRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/rooms', roomsRoutes);
 app.use('/api/readings', readingsRoutes);
 app.use('/api/alerts', alertsRoutes);
 app.use('/api/departments', departmentsRoutes);
+app.use('/api/telegram', telegramRoutes);
+app.use('/api/worker', workerRouter);
 
 // 7. Handle 404 (Not Found) for unrecognized routes
 app.use((req, res) => {
@@ -77,8 +95,8 @@ app.use((err, req, res, next) => {
   });
 });
 
-// 9. Start the HTTP Server
-const server = app.listen(PORT, () => {
+// 9. Start the HTTP Server after attempting MongoDB initialization
+const startServer = () => app.listen(PORT, () => {
   console.log(`\n======================================================`);
   console.log(`⚡ PowerShare Backend API Server Running on Port ${PORT}`);
   console.log(`🌐 Base URL:      http://localhost:${PORT}`);
@@ -89,8 +107,32 @@ const server = app.listen(PORT, () => {
   console.log(`🚨 Alerts API:    http://localhost:${PORT}/api/alerts`);
   console.log(`🏆 Depts API:     http://localhost:${PORT}/api/departments`);
   console.log(`🔒 Allowed CORS:  ${FRONTEND_URL}`);
-  console.log(`📌 Mode:          DEMO DATA (Simulated Telemetry)`);
+  console.log(`🗄️ Storage:        ${mongoStatus().connected ? `MongoDB (${mongoStatus().database})` : 'In-memory local store'}`);
   console.log(`======================================================\n`);
 });
 
+let mongoInitPromise = null;
+
+function ensureMongoInitialized() {
+  if (!mongoInitPromise) {
+    mongoInitPromise = initializeMongo().catch((error) => {
+      mongoInitPromise = null;
+      throw error;
+    });
+  }
+  return mongoInitPromise;
+}
+
+if (require.main === module) {
+  ensureMongoInitialized()
+    .then(startServer)
+    .catch((error) => {
+      console.error('MongoDB initialization failed:', error.message);
+      if (process.env.MONGO_REQUIRED === 'true') process.exit(1);
+      startServer();
+    });
+}
+
 module.exports = app;
+module.exports.app = app;
+module.exports.ensureMongoInitialized = ensureMongoInitialized;

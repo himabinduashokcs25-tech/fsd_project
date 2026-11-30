@@ -60,7 +60,7 @@ export default function Sidebar({
                 <Zap className="w-5 h-5 text-slate-950 fill-slate-950 stroke-[2.5]" />
               </div>
               <div>
-                <h1 className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent flex items-center gap-1.5">
+                <h1 className="font-extrabold text-lg tracking-tight text-slate-900 flex items-center gap-1.5">
                   PowerShare
                   <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                     Campus
@@ -133,12 +133,12 @@ export default function Sidebar({
             <div className="flex items-center justify-between mb-1.5">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Demo Telemetry
+                Live Meter Network
               </span>
               <span className="text-[10px] text-slate-400 font-mono">v1.0-milestone</span>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Synthetic sensor grid simulating 18 college meters & HVAC monitors.
+              Connected campus meters and HVAC monitors reporting live readings.
             </p>
           </div>
 

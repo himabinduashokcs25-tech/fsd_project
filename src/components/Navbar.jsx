@@ -1,19 +1,15 @@
 import React, { useState } from 'react';
 import { 
   Menu, 
-  PlusCircle, 
   RotateCw, 
   Bell, 
   Building, 
-  CheckCircle2, 
-  Sparkles,
-  Search
+  CheckCircle2
 } from 'lucide-react';
 
 export default function Navbar({ 
   activeTab, 
   onOpenSidebar, 
-  onOpenAddModal, 
   onRefresh, 
   isRefreshing, 
   alertsCount,
@@ -27,7 +23,7 @@ export default function Navbar({
     overview: 'Campus Energy Overview',
     rooms: 'Room Telemetry & Load Monitor',
     readings: 'Real-Time Energy Readings',
-    alerts: 'Energy Waste Detection & Alerts',
+    alerts: 'Energy Alerts & Response',
     departments: 'Department Energy-Saving Leaderboard',
     reports: 'Campus Audit & Sustainability Reports'
   };
@@ -50,10 +46,6 @@ export default function Navbar({
               <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
                 {tabTitles[activeTab] || 'Dashboard'}
               </h2>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                <Sparkles className="w-3 h-3" />
-                Live Demo
-              </span>
               {backendStatus === 'connected' ? (
                 <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30" title="Connected to Express backend on port 5000">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -89,11 +81,8 @@ export default function Navbar({
                 className="bg-transparent border-none text-slate-200 text-xs focus:outline-none cursor-pointer pr-2"
               >
                 <option value="All" className="bg-slate-900 text-slate-200">Entire Campus (All Wings)</option>
-                <option value="CS Block" className="bg-slate-900 text-slate-200">CS & IT Block</option>
-                <option value="Engineering Workshop" className="bg-slate-900 text-slate-200">Mechanical Workshop</option>
-                <option value="Knowledge Hub" className="bg-slate-900 text-slate-200">Central Library</option>
-                <option value="Bio Sciences Wing" className="bg-slate-900 text-slate-200">Bio Sciences Wing</option>
-                <option value="Admin Block" className="bg-slate-900 text-slate-200">Administrative Block</option>
+                <option value="Academic Block" className="bg-slate-900 text-slate-200">Academic Block</option>
+                <option value="Laboratory Block" className="bg-slate-900 text-slate-200">Laboratory Block</option>
               </select>
             </div>
           </div>
@@ -106,15 +95,6 @@ export default function Navbar({
           >
             <RotateCw className={`w-4 h-4 text-emerald-400 ${isRefreshing ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Sync Data</span>
-          </button>
-
-          {/* Add Reading CTA */}
-          <button
-            onClick={onOpenAddModal}
-            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition-all transform active:scale-95"
-          >
-            <PlusCircle className="w-4 h-4 text-slate-950 stroke-[2.5]" />
-            <span>Add Reading</span>
           </button>
 
           {/* Notifications Dropdown */}
@@ -144,24 +124,13 @@ export default function Navbar({
                   <span className="text-[11px] text-slate-400">Auto-Refreshed</span>
                 </div>
 
-                <div className="py-2 space-y-2.5 max-h-64 overflow-y-auto">
-                  <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs">
-                    <p className="font-semibold text-rose-300">Lab 302: Overnight Inverter AC Running</p>
-                    <p className="text-slate-400 text-[11px] mt-0.5">Vacant room since 8:30 PM with 6.8 kW continuous draw.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs">
-                    <p className="font-semibold text-amber-300">Mechanical Workshop: Fume Exhaust Idle</p>
-                    <p className="text-slate-400 text-[11px] mt-0.5">3.5 kW motor detected running without scheduled lab session.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs">
-                    <p className="font-semibold text-blue-300">Faculty Lounge: AC set to 18°C with open window</p>
-                    <p className="text-slate-400 text-[11px] mt-0.5">Sub-cooling thermal conflict incurring 35% avoidable loss.</p>
-                  </div>
+                <div className="py-5 text-center text-xs text-slate-400">
+                  {alertsCount > 0 ? 'New alerts are available in the Alerts view.' : 'No active energy alerts.'}
                 </div>
 
                 <div className="pt-2 border-t border-slate-800 text-center">
                   <span className="text-xs text-emerald-400 hover:underline cursor-pointer font-medium">
-                    View All Anomaly Forensics &rarr;
+                    View All Energy Alerts &rarr;
                   </span>
                 </div>
               </div>

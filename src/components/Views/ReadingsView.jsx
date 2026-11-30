@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   Zap, 
   Search, 
-  PlusCircle, 
   Download, 
   Filter, 
   CheckCircle2, 
@@ -11,7 +10,7 @@ import {
   Gauge
 } from 'lucide-react';
 
-export default function ReadingsView({ readings, onOpenAddModal }) {
+export default function ReadingsView({ readings }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
@@ -79,13 +78,6 @@ export default function ReadingsView({ readings, onOpenAddModal }) {
               <span>Export CSV</span>
             </button>
 
-            <button
-              onClick={onOpenAddModal}
-              className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-emerald-500/20"
-            >
-              <PlusCircle className="w-4 h-4 text-slate-950 stroke-[2.5]" />
-              <span>Add Reading</span>
-            </button>
           </div>
         </div>
 
@@ -106,7 +98,7 @@ export default function ReadingsView({ readings, onOpenAddModal }) {
             <span className="text-slate-400 px-2 flex items-center gap-1">
               <Filter className="w-3 h-3" /> Status:
             </span>
-            {['All', 'Normal', 'Anomaly'].map((st) => (
+            {['All', 'Normal', 'Warning'].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
